@@ -398,7 +398,7 @@
     }
 
     .portrait-wrap {
-      background-color: #E9E5DC;
+      background-color: #1E293B;
       border: 1px solid var(--border-hairline);
       border-radius: 8px;
       padding: 0;
@@ -406,8 +406,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 152px;
-      height: 152px;
+      min-height: 168px;
+      height: 168px;
       overflow: hidden;
       transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
     }
@@ -454,8 +454,9 @@
 
     .portrait-img {
       width: 100%;
-      height: 152px;
-      object-fit: contain;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 28%;
       display: block;
     }
 
@@ -1394,12 +1395,12 @@
       var ASSETS = {
         questions: {},
         portraits: {
-          office: '',
-          hoodie: '',
-          regular: '',
-          worker: '',
-          tipsy: '',
-          cafe: ''
+          office: '/src/assets/images/office_worker_counter_1796353002955.jpg',
+          hoodie: '/src/assets/images/hoodie_youth_counter_1796353003550.jpg',
+          regular: '/src/assets/images/regular_customer_counter_1796353003286.jpg',
+          worker: '/src/assets/images/delivery_rider_counter_1796353004063.jpg',
+          tipsy: '/src/assets/images/tipsy_customer_counter_1796353003662.jpg',
+          cafe: '/src/assets/images/cafe_worker_counter_1796353004983.jpg'
         }
       };
 
@@ -1920,294 +1921,8 @@
       };
 
       /* =========================================================
-         4. Portrait & Question Scene Renderer (ASSETS <img> or Dark Card)
+         4. Portrait Renderer (ASSETS <img> or Dark Card)
       ========================================================= */
-      function svgToBase64DataUri(svg) {
-        if (typeof TextEncoder !== 'undefined') {
-          var bytes = new TextEncoder().encode(svg);
-          var bin = '';
-          for (var i = 0; i < bytes.length; i++) {
-            bin += String.fromCharCode(bytes[i]);
-          }
-          return 'data:image/svg+xml;base64,' + btoa(bin);
-        }
-        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-      }
-
-      function drawCustomerCharacter(persona) {
-        var styles = {
-          office:  { shirt: '#334155', hair: '#1E293B', skin: '#FCD5B5', glasses: true,  hood: false, cap: false, blush: false, tie: true,  apron: false, hairType: 'parted' },
-          hoodie:  { shirt: '#475569', hair: '#0F172A', skin: '#FDE2C8', glasses: false, hood: true,  cap: false, blush: false, tie: false, apron: false, hairType: 'bangs' },
-          regular: { shirt: '#9F1239', hair: '#44403C', skin: '#FCD5B5', glasses: true,  hood: false, cap: false, blush: false, tie: false, apron: false, hairType: 'perm' },
-          worker:  { shirt: '#0F766E', hair: '#1E293B', skin: '#F5C7A3', glasses: false, hood: false, cap: true,  blush: false, tie: false, apron: false, hairType: 'cap' },
-          tipsy:   { shirt: '#64748B', hair: '#292524', skin: '#FCD5B5', glasses: false, hood: false, cap: false, blush: true,  tie: true,  apron: false, hairType: 'messy' },
-          cafe:    { shirt: '#1E293B', hair: '#5C3317', skin: '#FDE2C8', glasses: false, hood: false, cap: false, blush: false, tie: false, apron: true,  hairType: 'long' }
-        };
-        var c = styles[persona] || styles.office;
-        var out = '<g transform="translate(56, 22)">';
-
-        // Back hair / long hair / perm volume behind head & shoulders
-        if (c.hairType === 'perm') {
-          out += '<path d="M32 76 C28 32, 112 32, 108 76 C110 92, 100 98, 92 94 L48 94 C40 98, 30 92, 32 76 Z" fill="' + c.hair + '" stroke="#1E293B" stroke-width="2.2"/>';
-        } else if (c.hairType === 'long') {
-          out += '<path d="M36 66 C36 28, 104 28, 104 66 L108 118 C108 124, 96 124, 92 116 L48 116 C44 124, 32 124, 32 118 Z" fill="' + c.hair + '" stroke="#1E293B" stroke-width="2.2"/>';
-        } else if (!c.hood && !c.cap) {
-          out += '<ellipse cx="70" cy="58" rx="31" ry="30" fill="' + c.hair + '" stroke="#1E293B" stroke-width="2"/>';
-        }
-
-        // Torso & outfit
-        out += '<path d="M22 152 C24 114, 46 104, 70 104 C94 104, 116 114, 118 152 Z" fill="' + c.shirt + '" stroke="#1E293B" stroke-width="2.2"/>';
-        if (c.hood) {
-          out += '<path d="M31 112 Q70 86 109 112 L110 68 C110 24, 30 24, 30 68 Z" fill="#475569" stroke="#1E293B" stroke-width="2.2"/>';
-        }
-        if (c.tie) {
-          out += '<polygon points="65,109 75,109 73,138 70,145 67,138" fill="#B91C1C"/>';
-        }
-        if (c.apron) {
-          out += '<rect x="48" y="112" width="44" height="40" fill="#B45309" stroke="#1E293B" stroke-width="2"/>';
-        }
-
-        // Neck, Ears & Head
-        out += '<rect x="60" y="90" width="20" height="20" rx="6" fill="' + c.skin + '" stroke="#1E293B" stroke-width="2"/>';
-        if (!c.hood) {
-          out += '<circle cx="42" cy="70" r="5.5" fill="' + c.skin + '" stroke="#1E293B" stroke-width="2"/>';
-          out += '<circle cx="98" cy="70" r="5.5" fill="' + c.skin + '" stroke="#1E293B" stroke-width="2"/>';
-        }
-        out += '<ellipse cx="70" cy="68" rx="28" ry="30" fill="' + c.skin + '" stroke="#1E293B" stroke-width="2.2"/>';
-
-        // Front Hair / Cap (always covers crown above y=38 down to forehead y=54)
-        if (c.hairType === 'parted') {
-          out += '<path d="M40 66 C37 26, 103 26, 100 66 C96 54, 86 54, 78 46 C70 55, 52 54, 40 66 Z" fill="' + c.hair + '" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>';
-        } else if (c.hairType === 'bangs') {
-          out += '<path d="M42 62 C42 32, 98 32, 98 62 L90 52 L80 58 L70 49 L58 58 L50 51 Z" fill="' + c.hair + '" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>';
-        } else if (c.hairType === 'perm') {
-          out += '<path d="M40 64 C37 28, 103 28, 100 64 Q89 48 79 54 Q70 46 61 54 Q51 48 40 64 Z" fill="' + c.hair + '" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>';
-        } else if (c.hairType === 'messy') {
-          out += '<path d="M39 66 C35 25, 105 25, 101 66 L93 51 L84 59 L74 47 L63 59 L52 50 Z" fill="' + c.hair + '" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>';
-        } else if (c.hairType === 'long') {
-          out += '<path d="M41 66 C39 27, 101 27, 99 66 C94 50, 82 52, 73 45 C62 54, 48 53, 41 66 Z" fill="' + c.hair + '" stroke="#1E293B" stroke-width="2.2" stroke-linejoin="round"/>';
-        } else if (c.cap) {
-          // Side hair peeking below cap + full cap covering crown
-          out += '<path d="M41 64 L41 53 L47 53 L47 64 Z" fill="' + c.hair + '"/>';
-          out += '<path d="M93 64 L93 53 L99 53 L99 64 Z" fill="' + c.hair + '"/>';
-          out += '<path d="M40 55 C41 24, 99 24, 100 55 Z" fill="#0F766E" stroke="#1E293B" stroke-width="2.2"/>';
-          out += '<path d="M39 54 L114 55 C114 61, 96 62, 39 58 Z" fill="#115E59" stroke="#1E293B" stroke-width="2"/>';
-        }
-
-        // Eyes & brows
-        out += '<circle cx="59" cy="69" r="2.6" fill="#1E293B"/>';
-        out += '<circle cx="81" cy="69" r="2.6" fill="#1E293B"/>';
-        out += '<path d="M53 62 Q59 59 65 62" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>';
-        out += '<path d="M75 62 Q81 59 87 62" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>';
-        if (c.glasses) {
-          out += '<rect x="50" y="63" width="16" height="12" rx="3" fill="none" stroke="#1E293B" stroke-width="2"/>';
-          out += '<rect x="74" y="63" width="16" height="12" rx="3" fill="none" stroke="#1E293B" stroke-width="2"/>';
-          out += '<line x1="66" y1="69" x2="74" y2="69" stroke="#1E293B" stroke-width="2"/>';
-        }
-        if (c.blush) {
-          out += '<ellipse cx="53" cy="78" rx="5" ry="3" fill="#FCA5A5"/>';
-          out += '<ellipse cx="87" cy="78" rx="5" ry="3" fill="#FCA5A5"/>';
-          out += '<path d="M63 86 Q70 81 77 86" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>';
-        } else {
-          out += '<path d="M63 84 Q70 89 77 84" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>';
-        }
-        out += '</g>';
-        return out;
-      }
-
-      function drawProp(type, x, y, label) {
-        var g = '<g transform="translate(' + x + ',' + y + ')">';
-        if (type === 'kimbap_tri') {
-          g += '<polygon points="22,4 42,40 2,40" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>';
-          g += '<rect x="11" y="21" width="22" height="12" rx="2" fill="#FEF3C7"/>';
-          g += '<text x="22" y="30" text-anchor="middle" font-size="7" font-weight="700" fill="#92400E">' + (label || '참치') + '</text>';
-        } else if (type === 'coffee_cup') {
-          g += '<polygon points="8,10 34,10 30,42 12,42" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>';
-          g += '<rect x="6" y="4" width="30" height="6" rx="2" fill="#334155"/>';
-          g += '<rect x="10" y="20" width="22" height="11" fill="#D97706"/>';
-          g += '<text x="21" y="28" text-anchor="middle" font-size="6.5" font-weight="700" fill="#FFF">' + (label || 'CAFE') + '</text>';
-        } else if (type === 'latte_tall') {
-          g += '<polygon points="7,12 37,12 32,50 12,50" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>';
-          g += '<path d="M8 12 Q22 -4 36 12 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>';
-          g += '<rect x="11" y="24" width="22" height="14" fill="#92400E"/>';
-          g += '<text x="22" y="34" text-anchor="middle" font-size="8" font-weight="700" fill="#FFF">' + (label || 'L') + '</text>';
-        } else if (type === 'ramen') {
-          g += '<polygon points="4,12 42,12 37,42 9,42" fill="#DC2626" stroke="#1E293B" stroke-width="2"/>';
-          g += '<ellipse cx="23" cy="12" rx="19" ry="4" fill="#FEF2F2" stroke="#1E293B" stroke-width="1.8"/>';
-          g += '<text x="23" y="30" text-anchor="middle" font-size="8" font-weight="700" fill="#FFF">' + (label || '라면') + '</text>';
-        } else if (type === 'water') {
-          g += '<rect x="10" y="12" width="18" height="32" rx="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>';
-          g += '<rect x="14" y="4" width="10" height="8" rx="1" fill="#0284C7"/>';
-          g += '<rect x="10" y="22" width="18" height="10" fill="#38BDF8"/>';
-          g += '<text x="19" y="29" text-anchor="middle" font-size="6.5" font-weight="700" fill="#FFF">생수</text>';
-        } else if (type === 'beer') {
-          g += '<rect x="4" y="8" width="20" height="34" rx="3" fill="#F59E0B" stroke="#1E293B" stroke-width="2"/>';
-          g += '<rect x="4" y="16" width="20" height="12" fill="#FEF3C7"/>';
-          g += '<text x="14" y="25" text-anchor="middle" font-size="7" font-weight="700" fill="#92400E">맥주</text>';
-        } else if (type === 'milk') {
-          g += '<rect x="5" y="14" width="22" height="30" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>';
-          g += '<polygon points="5,14 16,4 27,14" fill="#DBEAFE" stroke="#1E293B" stroke-width="2"/>';
-          g += '<rect x="5" y="24" width="22" height="12" fill="#2563EB"/>';
-          g += '<text x="16" y="33" text-anchor="middle" font-size="6.5" font-weight="700" fill="#FFF">' + (label || '우유') + '</text>';
-        } else if (type === 'bread') {
-          g += '<rect x="2" y="12" width="40" height="28" rx="6" fill="#FDE68A" stroke="#92400E" stroke-width="2"/>';
-          g += '<text x="22" y="29" text-anchor="middle" font-size="8" font-weight="700" fill="#78350F">식빵</text>';
-        } else if (type === 'hotpack') {
-          g += '<rect x="4" y="8" width="28" height="32" rx="4" fill="#FEE2E2" stroke="#B91C1C" stroke-width="2"/>';
-          g += '<text x="18" y="27" text-anchor="middle" font-size="8" font-weight="700" fill="#991B1B">핫팩</text>';
-        } else if (type === 'can_dark') {
-          g += '<rect x="6" y="8" width="22" height="34" rx="3" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>';
-          g += '<rect x="6" y="18" width="22" height="11" fill="#F59E0B"/>';
-          g += '<text x="17" y="26" text-anchor="middle" font-size="6.5" font-weight="700" fill="#1E293B">' + (label || '커피') + '</text>';
-        } else if (type === 'soju') {
-          g += '<rect x="9" y="14" width="16" height="30" rx="3" fill="#15803D" stroke="#14532D" stroke-width="2"/>';
-          g += '<rect x="13" y="3" width="8" height="11" fill="#16A34A" stroke="#14532D" stroke-width="1.8"/>';
-          g += '<rect x="9" y="23" width="16" height="10" fill="#FFFFFF"/>';
-          g += '<text x="17" y="30" text-anchor="middle" font-size="6.5" font-weight="700" fill="#15803D">소주</text>';
-        } else if (type === 'bottle_amber') {
-          g += '<rect x="8" y="16" width="18" height="26" rx="3" fill="#92400E" stroke="#451A03" stroke-width="2"/>';
-          g += '<rect x="12" y="6" width="10" height="10" fill="#B45309" stroke="#451A03" stroke-width="1.8"/>';
-          g += '<rect x="8" y="24" width="18" height="10" fill="#FEF3C7"/>';
-          g += '<text x="17" y="31" text-anchor="middle" font-size="6" font-weight="700" fill="#78350F">' + (label || '숙취') + '</text>';
-        } else if (type === 'snack') {
-          g += '<rect x="4" y="6" width="32" height="36" rx="4" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>';
-          g += '<text x="20" y="27" text-anchor="middle" font-size="7.5" font-weight="700" fill="#78350F">' + (label || '과자') + '</text>';
-        } else if (type === 'banana_milk') {
-          g += '<ellipse cx="18" cy="28" rx="14" ry="15" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/>';
-          g += '<rect x="12" y="7" width="12" height="7" rx="2" fill="#16A34A"/>';
-          g += '<text x="18" y="31" text-anchor="middle" font-size="6.5" font-weight="700" fill="#854D0E">바나나</text>';
-        } else if (type === 'sandwich') {
-          g += '<polygon points="4,38 38,38 38,14" fill="#FEF9C3" stroke="#1E293B" stroke-width="2"/>';
-          g += '<line x1="10" y1="34" x2="36" y2="19" stroke="#DC2626" stroke-width="2"/>';
-          g += '<line x1="12" y1="36" x2="36" y2="23" stroke="#16A34A" stroke-width="2"/>';
-        } else if (type === 'chocobar') {
-          g += '<rect x="2" y="14" width="38" height="18" rx="3" fill="#78350F" stroke="#451A03" stroke-width="2"/>';
-          g += '<text x="21" y="26" text-anchor="middle" font-size="7.5" font-weight="700" fill="#FEF3C7">초코바</text>';
-        } else if (type === 'jam') {
-          g += '<rect x="8" y="16" width="24" height="24" rx="4" fill="#DC2626" stroke="#7F1D1D" stroke-width="2"/>';
-          g += '<rect x="10" y="10" width="20" height="6" rx="2" fill="#E5E7EB" stroke="#1E293B" stroke-width="1.5"/>';
-          g += '<text x="20" y="31" text-anchor="middle" font-size="6.5" font-weight="700" fill="#FFF">딸기잼</text>';
-        } else if (type === 'kimbap_roll') {
-          g += '<rect x="2" y="16" width="44" height="18" rx="6" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>';
-          g += '<rect x="12" y="16" width="24" height="18" fill="#FEF3C7"/>';
-          g += '<text x="24" y="28" text-anchor="middle" font-size="7" font-weight="700" fill="#92400E">김밥</text>';
-        } else if (type === 'lunchbox') {
-          g += '<rect x="2" y="12" width="52" height="30" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>';
-          g += '<rect x="6" y="16" width="20" height="22" rx="2" fill="#FFFFFF"/>';
-          g += '<rect x="29" y="16" width="21" height="22" rx="2" fill="#EF4444"/>';
-          g += '<text x="28" y="30" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1E293B">도시락</text>';
-        } else if (type === 'eggs') {
-          g += '<rect x="4" y="16" width="36" height="22" rx="5" fill="#FDE68A" stroke="#92400E" stroke-width="2"/>';
-          g += '<circle cx="15" cy="27" r="6" fill="#FFFFFF" stroke="#B45309" stroke-width="1.5"/>';
-          g += '<circle cx="29" cy="27" r="6" fill="#FFFFFF" stroke="#B45309" stroke-width="1.5"/>';
-        } else if (type === 'jelly') {
-          g += '<rect x="4" y="10" width="24" height="32" rx="5" fill="#FDA4AF" stroke="#BE123C" stroke-width="2"/>';
-          g += '<text x="16" y="29" text-anchor="middle" font-size="7.5" font-weight="700" fill="#881337">젤리</text>';
-        } else if (type === 'card') {
-          g += '<rect x="2" y="16" width="38" height="24" rx="4" fill="#2563EB" stroke="#1E3A8A" stroke-width="2"/>';
-          g += '<rect x="7" y="22" width="8" height="6" rx="1" fill="#FDE047"/>';
-          g += '<text x="25" y="35" text-anchor="middle" font-size="6.5" font-weight="700" fill="#FFF">CARD</text>';
-        } else if (type === 'cash') {
-          g += '<rect x="2" y="16" width="42" height="22" rx="2" fill="#BBF7D0" stroke="#15803D" stroke-width="2"/>';
-          g += '<circle cx="23" cy="27" r="6" fill="#86EFAC"/>';
-          g += '<text x="23" y="30" text-anchor="middle" font-size="7" font-weight="700" fill="#14532D">현금</text>';
-        } else if (type === 'phone') {
-          g += '<rect x="6" y="4" width="28" height="42" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>';
-          g += '<rect x="9" y="9" width="22" height="29" rx="2" fill="' + (label && label.indexOf('!') >= 0 ? '#FEE2E2' : '#ECFDF5') + '"/>';
-          g += '<text x="20" y="25" text-anchor="middle" font-size="6.5" font-weight="700" fill="' + (label && label.indexOf('!') >= 0 ? '#B91C1C' : '#0F766E') + '">' + (label || 'PAY') + '</text>';
-        } else if (type === 'terminal') {
-          g += '<rect x="4" y="6" width="34" height="38" rx="4" fill="#334155" stroke="#0F172A" stroke-width="2"/>';
-          g += '<rect x="8" y="10" width="26" height="14" rx="2" fill="#FEE2E2"/>';
-          g += '<text x="21" y="20" text-anchor="middle" font-size="6.5" font-weight="700" fill="#B91C1C">' + (label || '오류') + '</text>';
-          g += '<rect x="8" y="28" width="26" height="10" rx="1" fill="#64748B"/>';
-        } else if (type === 'coupon') {
-          g += '<rect x="2" y="14" width="44" height="24" rx="3" fill="#FEF3C7" stroke="#D97706" stroke-width="2" stroke-dasharray="3 2"/>';
-          g += '<text x="24" y="29" text-anchor="middle" font-size="7.5" font-weight="700" fill="#92400E">' + (label || '쿠폰') + '</text>';
-        } else if (type === 'tag') {
-          g += '<rect x="0" y="10" width="44" height="22" rx="4" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/>';
-          g += '<text x="22" y="24" text-anchor="middle" font-size="9" font-weight="700" fill="#854D0E">' + (label || '1+1') + '</text>';
-        }
-        g += '</g>';
-        return g;
-      }
-
-      function buildQuestionSceneDataUri(item) {
-        var props = '';
-        var id = item.id;
-        if (id === 'd1_1') {
-          props = drawProp('kimbap_tri', 235, 118, '참치') + drawProp('coffee_cup', 292, 116, '아메') + drawProp('card', 355, 124);
-        } else if (id === 'd1_2') {
-          props = drawProp('ramen', 230, 116, '라면') + drawProp('water', 284, 114) + drawProp('beer', 344, 116) + drawProp('beer', 374, 116);
-        } else if (id === 'd1_3') {
-          props = drawProp('milk', 224, 114) + drawProp('milk', 256, 114) + drawProp('milk', 288, 114) + drawProp('bread', 328, 118) + drawProp('cash', 382, 124);
-        } else if (id === 'd1_4') {
-          props = drawProp('hotpack', 228, 118) + drawProp('hotpack', 268, 118) + drawProp('can_dark', 316, 116, '파워') + drawProp('phone', 364, 112, 'PAY');
-        } else if (id === 'd1_5') {
-          props = drawProp('bottle_amber', 232, 116, '숙취') + drawProp('soju', 278, 114) + drawProp('snack', 326, 116, '오징어');
-        } else if (id === 'd1_6') {
-          props = drawProp('banana_milk', 232, 116) + drawProp('sandwich', 284, 118) + drawProp('cash', 344, 122);
-        } else if (id === 'd2_1') {
-          props = drawProp('chocobar', 230, 124) + drawProp('chocobar', 278, 124) + drawProp('tag', 334, 122, '일반가');
-        } else if (id === 'd2_2') {
-          props = drawProp('can_dark', 234, 116, '커피') + drawProp('can_dark', 272, 116, '커피') + drawProp('tag', 318, 120, '1+1') + drawProp('card', 376, 122);
-        } else if (id === 'd2_3') {
-          props = drawProp('bread', 228, 118) + drawProp('jam', 282, 118) + drawProp('coupon', 338, 120, '야간쿠폰');
-        } else if (id === 'd2_4') {
-          props = drawProp('bottle_amber', 232, 116, '유자') + drawProp('snack', 278, 118, '머핀') + drawProp('coupon', 332, 120, '야간쿠폰');
-        } else if (id === 'd2_5') {
-          props = drawProp('kimbap_roll', 226, 124) + drawProp('bottle_amber', 286, 116, '비타') + drawProp('phone', 340, 112, '!부족');
-        } else if (id === 'd2_6') {
-          props = drawProp('bottle_amber', 236, 116, '배숙취') + drawProp('bottle_amber', 278, 116, '배숙취') + drawProp('tag', 332, 120, '2+1');
-        } else if (id === 'd3_1') {
-          props = drawProp('ramen', 230, 116, '불닭') + drawProp('water', 284, 114) + drawProp('terminal', 338, 114, '한도초과');
-        } else if (id === 'd3_2') {
-          props = drawProp('milk', 220, 114, '두유') + drawProp('milk', 252, 114, '두유') + drawProp('milk', 284, 114, '두유') + drawProp('tag', 324, 120, '2+1') + drawProp('cash', 380, 122);
-        } else if (id === 'd3_3') {
-          props = drawProp('ramen', 236, 116, '해장') + drawProp('phone', 300, 112, '!만료');
-        } else if (id === 'd3_4') {
-          props = drawProp('latte_tall', 236, 110, '라떼L') + drawProp('eggs', 294, 120) + drawProp('card', 354, 122);
-        } else if (id === 'd3_5') {
-          props = drawProp('lunchbox', 224, 118) + drawProp('water', 290, 114) + drawProp('phone', 344, 112, 'PAY');
-        } else if (id === 'd3_6') {
-          props = drawProp('jelly', 224, 116) + drawProp('jelly', 258, 116) + drawProp('snack', 296, 116, '감자칩') + drawProp('terminal', 346, 114, '비번오류');
-        }
-
-        var svg =
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 216" width="460" height="216">' +
-            '<rect width="460" height="216" fill="#E9E5DC"/>' +
-            /* Ceiling light & back shelves */
-            '<rect x="130" y="10" width="200" height="8" rx="4" fill="#FFFFFF"/>' +
-            '<rect x="215" y="34" width="220" height="86" rx="4" fill="#DDD7CA" stroke="#C5BEB0" stroke-width="1.5"/>' +
-            '<line x1="215" y1="74" x2="435" y2="74" stroke="#B8B0A0" stroke-width="2"/>' +
-            '<rect x="230" y="44" width="14" height="26" rx="2" fill="#94A3B8"/>' +
-            '<rect x="250" y="48" width="16" height="22" rx="2" fill="#F59E0B"/>' +
-            '<rect x="274" y="44" width="14" height="26" rx="2" fill="#10B981"/>' +
-            '<rect x="296" y="46" width="18" height="24" rx="2" fill="#EF4444"/>' +
-            '<rect x="232" y="84" width="20" height="26" rx="2" fill="#64748B"/>' +
-            '<rect x="260" y="88" width="18" height="22" rx="2" fill="#FBBF24"/>' +
-            /* Store Wall Clock showing exact visit time */
-            '<rect x="352" y="42" width="70" height="26" rx="4" fill="#1E293B"/>' +
-            '<text x="387" y="60" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#F8FAFC">' + item.time + '</text>' +
-            /* Customer character */
-            drawCustomerCharacter(item.persona) +
-            /* Counter Desk */
-            '<rect x="0" y="158" width="460" height="58" fill="#D6CFC2" stroke="#1E293B" stroke-width="2"/>' +
-            '<rect x="0" y="158" width="460" height="10" fill="#FAF8F5" stroke="#1E293B" stroke-width="1.5"/>' +
-            /* Question-specific counter items */
-            props +
-          '</svg>';
-
-        return svgToBase64DataUri(svg);
-      }
-
-      function populateQuestionAssets() {
-        for (var i = 0; i < CUSTOMER_DATA.length; i++) {
-          var item = CUSTOMER_DATA[i];
-          if (!ASSETS.questions[item.id]) {
-            ASSETS.questions[item.id] = buildQuestionSceneDataUri(item);
-          }
-        }
-      }
 
       function renderDarkPortraitCard(item) {
         el.portraitWrap.classList.add('is-dark-card');
@@ -2891,8 +2606,7 @@
         }
       });
 
-      // Initialize question scene images & title view
-      populateQuestionAssets();
+      // Initialize title view
       renderTitleRecords();
     })();
   </script>
