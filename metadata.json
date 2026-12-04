@@ -1,0 +1,6 @@
+{
+  "name": "심야 편의점 진상 판별기",
+  "description": "손님의 말과 카운터 영수증을 대조해 모순을 찾아내고 시급을 올리는 심야 편의점 알바 추리 웹 게임",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
